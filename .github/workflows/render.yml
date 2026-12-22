@@ -1,0 +1,40 @@
+name: Render Video Bang TW
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode render"
+        type: choice
+        options: [ringan, loop10menit, gabung-audio]
+        default: ringan
+      video_url:
+        description: "URL video (opsional, kalau kosong pakai file di folder input/)"
+        type: string
+        default: ""
+      audio_url:
+        description: "URL audio lagu (untuk mode gabung-audio)"
+        type: string
+        default: ""
+  push:
+    paths:
+      - "input/**"
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render
+        env:
+          MODE: ${{ inputs.mode || 'ringan' }}
+          VIDEO_URL: ${{ inputs.video_url }}
+          AUDIO_URL: ${{ inputs.audio_url }}
+        run: bash scripts/render.sh
+      - name: Upload hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-render
+          path: output/*
+          retention-days: 14
